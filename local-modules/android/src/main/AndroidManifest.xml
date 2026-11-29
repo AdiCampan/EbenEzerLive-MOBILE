@@ -14,7 +14,7 @@
         <service
             android:name="com.voximplant.foregroundservice.VIForegroundService"
             android:exported="false"
-            android:foregroundServiceType="microphone|mediaPlayback" />
+            android:foregroundServiceType="mediaPlayback" />
 
         <!-- Servicio de Limpieza de Audio (Lifecycle Guard) -->
         <service

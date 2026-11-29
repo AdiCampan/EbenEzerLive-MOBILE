@@ -48,6 +48,7 @@ class AudioCleanupService : Service() {
     }
 
     private fun resetAudioState() {
+        KeepAliveLocks.release()
         try {
             // 1. Reset AudioManager state
             audioManager.mode = AudioManager.MODE_NORMAL
