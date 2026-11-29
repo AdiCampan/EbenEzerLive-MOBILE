@@ -39,7 +39,18 @@ class AudioModeModule(reactContext: ReactApplicationContext) :
     }
 
     @ReactMethod
+    fun acquireKeepAlive() {
+        KeepAliveLocks.acquire(reactApplicationContext)
+    }
+
+    @ReactMethod
+    fun releaseKeepAlive() {
+        KeepAliveLocks.release()
+    }
+
+    @ReactMethod
     fun resetAudioState() {
+        KeepAliveLocks.release()
         try {
             // Reset completo del estado de audio
             audioManager.mode = AudioManager.MODE_NORMAL

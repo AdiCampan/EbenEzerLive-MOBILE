@@ -356,6 +356,8 @@ function AppScreen() {
       });
       fgStartedRef.current = true;
       AudioModeModule?.setModeNormal();
+      // WakeLock + WifiLock: sin ellos, con la pantalla apagada se congela el JS y el WiFi
+      safeAudioModuleCall('acquireKeepAlive');
     } catch (err) {
       console.error("⚠️ Error iniciando servicio:", err);
     }
@@ -363,6 +365,7 @@ function AppScreen() {
 
   const stopForegroundService = useCallback(async () => {
     if (Platform.OS !== "android") return;
+    safeAudioModuleCall('releaseKeepAlive');
     try {
       if (fgServiceRef.current && fgStartedRef.current) {
         await fgServiceRef.current.stopService();

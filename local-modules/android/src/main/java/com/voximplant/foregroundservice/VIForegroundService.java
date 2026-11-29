@@ -7,6 +7,8 @@ package com.voximplant.foregroundservice;
 import android.app.Notification;
 import android.app.Service;
 import android.content.Intent;
+import android.content.pm.ServiceInfo;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
 
@@ -30,7 +32,17 @@ public class VIForegroundService extends Service {
                         Notification notification = NotificationHelper.getInstance(getApplicationContext())
                                 .buildNotification(getApplicationContext(), notificationConfig);
 
-                        startForeground((int)notificationConfig.getDouble("id"), notification);
+                        int notificationId = (int) notificationConfig.getDouble("id");
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                            // Solo reproducimos audio: mediaPlayback no exige microfono ni
+                            // "while-in-use", asi que se puede (re)lanzar desde segundo plano.
+                            startForeground(
+                                    notificationId,
+                                    notification,
+                                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+                        } else {
+                            startForeground(notificationId, notification);
+                        }
                     }
                 }
             } else if (action.equals(Constants.ACTION_FOREGROUND_SERVICE_STOP)) {
