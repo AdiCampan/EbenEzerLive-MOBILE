@@ -1,12 +1,16 @@
-# Política de Privacidad de EbenEzer Live
+# Política de Privacidad de Traducción en vivo (EbenEzer Live)
 
-**Última actualización:** 14 de Diciembre de 2024
+**Última actualización:** 30 de Noviembre de 2026
 
-Esta Política de Privacidad describe cómo **EbenEzer Live** ("nosotros", "nuestro" o "la aplicación") maneja la información del usuario. Nos comprometemos a proteger tu privacidad.
+Esta Política de Privacidad describe cómo la aplicación **Traducción en vivo** (también conocida como **EbenEzer Live**, identificador de paquete `com.cds.eben_ezer_live`), publicada en Google Play por **Calatayud Digital Solutions** ("nosotros", "nuestro" o "la aplicación"), maneja la información del usuario. Nos comprometemos a proteger tu privacidad.
+
+## Responsable y desarrollador
+
+La aplicación **Traducción en vivo** (`com.cds.eben_ezer_live`) es desarrollada y publicada por **Calatayud Digital Solutions**, con domicilio en C/ Doctor Gea Mariño 13, 12005 Castelló de la Plana (España). Sitio web: https://calatayud-digital-solutions.es. Correo de contacto: info@calatayud-digital-solutions.es.
 
 ## 1. Información que Recopilamos
 
-**EbenEzer Live no recopila, almacena ni comparte ningún dato personal identificable de sus usuarios.**
+**Traducción en vivo no recopila, almacena ni comparte ningún dato personal identificable de sus usuarios.**
 
 La aplicación funciona de manera local en tu dispositivo para reproducir contenido de audio y no requiere registro de usuario ni inicio de sesión.
 
@@ -39,4 +43,4 @@ Podemos actualizar nuestra Política de Privacidad ocasionalmente. Te notificare
 
 ## 5. Contacto
 
-Si tienes alguna pregunta sobre esta Política de Privacidad, por favor contáctanos.
+Si tienes alguna pregunta sobre esta Política de Privacidad, por favor contáctanos en info@calatayud-digital-solutions.es (Calatayud Digital Solutions).
