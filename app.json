@@ -3,7 +3,7 @@
     "name": "Traducción en vivo",
     "slug": "EbenEzerLiveExpo",
     "scheme": "eben-ezer-live",
-    "version": "1.0.10",
+    "version": "1.0.11",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -41,7 +41,7 @@
         "FOREGROUND_SERVICE_MEDIA_PLAYBACK"
       ],
       "playStoreUrl": "https://play.google.com/store/apps/details?id=com.cds.eben_ezer_live",
-      "versionCode": 29
+      "versionCode": 30
     },
     "owner": "calaespi",
     "extra": {
