@@ -3,9 +3,13 @@ package com.localmodules.audiomode
 import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
+import android.provider.Settings
 import android.util.Log
+import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
@@ -46,6 +50,45 @@ class AudioModeModule(reactContext: ReactApplicationContext) :
     @ReactMethod
     fun releaseKeepAlive() {
         KeepAliveLocks.release()
+    }
+
+    /**
+     * true si Android NO aplica optimizacion de bateria a la app ("No restringido").
+     * Con "Optimizado" (por defecto, sobre todo en Samsung) el sistema puede congelar
+     * la app en segundo plano y la traduccion se corta hasta volver a abrirla.
+     */
+    @ReactMethod
+    fun isIgnoringBatteryOptimizations(promise: Promise) {
+        try {
+            val pm = reactApplicationContext.getSystemService(Context.POWER_SERVICE) as PowerManager
+            promise.resolve(pm.isIgnoringBatteryOptimizations(reactApplicationContext.packageName))
+        } catch (e: Exception) {
+            promise.reject("E_BATTERY_CHECK", e.message, e)
+        }
+    }
+
+    /**
+     * Abre la lista de optimizacion de bateria del sistema (no necesita permiso especial).
+     * Si el fabricante no la tiene, abre los detalles de la app.
+     */
+    @ReactMethod
+    fun openBatteryOptimizationSettings(promise: Promise) {
+        val context = reactApplicationContext
+        val candidates = listOf(
+            Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))
+        )
+        for (intent in candidates) {
+            try {
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(intent)
+                promise.resolve(true)
+                return
+            } catch (e: Exception) {
+                Log.w(tag, "No se pudo abrir ${intent.action}: ${e.message}")
+            }
+        }
+        promise.resolve(false)
     }
 
     @ReactMethod

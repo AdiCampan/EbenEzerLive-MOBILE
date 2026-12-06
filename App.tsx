@@ -68,6 +68,11 @@ import {
   buildIdentifyPayload,
 } from "./src/streaming/persistentClientId";
 import { errorContext, logStreamEvent } from "./src/streaming/streamLogger";
+import {
+  getBatteryPromptDismissedAt,
+  setBatteryPromptDismissedAt,
+  shouldPromptBatteryOptimization,
+} from "./src/streaming/batteryOptimization";
 
 interface AndroidAudioPermissionCopy {
   title: string;
@@ -101,6 +106,21 @@ const safeAudioModuleCall = (
   } catch (error) {
     console.error(`❌ Error en ${methodName}:`, error);
     return false;
+  }
+};
+
+// --- Helper: Battery optimization (Android) ---
+// En Samsung y otros fabricantes el modo "Optimizado" congela la app en segundo plano y la
+// traduccion se corta. Se avisa y se lleva al usuario al ajuste (sin permisos extra).
+const isIgnoringBatteryOptimizations = async (): Promise<boolean | undefined> => {
+  try {
+    if (typeof AudioModeModule?.isIgnoringBatteryOptimizations !== "function") {
+      return undefined;
+    }
+    return Boolean(await AudioModeModule.isIgnoringBatteryOptimizations());
+  } catch (error) {
+    console.warn("⚠️ No se pudo comprobar la optimización de batería:", error);
+    return undefined;
   }
 };
 
@@ -946,6 +966,36 @@ function AppScreen() {
     requestOfferRef.current = requestOffer;
   }, [requestOffer]);
 
+  const promptBatteryOptimizationIfNeeded = useCallback(async () => {
+    const [isIgnoring, lastDismissedAt] = await Promise.all([
+      isIgnoringBatteryOptimizations(),
+      getBatteryPromptDismissedAt(),
+    ]);
+    const shouldPrompt = shouldPromptBatteryOptimization({
+      platformOs: Platform.OS,
+      isIgnoringOptimizations: isIgnoring,
+      lastDismissedAt,
+      now: Date.now(),
+    });
+    if (!shouldPrompt) return;
+    logStreamEvent("info", "battery.optimization_prompt_shown");
+    Alert.alert(t("batteryPrompt.title"), t("batteryPrompt.body"), [
+      {
+        text: t("batteryPrompt.later"),
+        style: "cancel",
+        onPress: () => {
+          setBatteryPromptDismissedAt(Date.now()).catch(console.warn);
+        },
+      },
+      {
+        text: t("batteryPrompt.adjust"),
+        onPress: () => {
+          safeAudioModuleCall("openBatteryOptimizationSettings");
+        },
+      },
+    ]);
+  }, [t]);
+
   const handleSelectLanguage = useCallback(async (code: string) => {
     const active = activeLangs[code as keyof typeof activeLangs];
     if (!active) return;
@@ -1006,6 +1056,10 @@ function AppScreen() {
       // 5. Establecer el idioma
       console.log(`🎧 Estableciendo idioma: ${code}`);
       setLanguage(code);
+
+      if (Platform.OS === "android") {
+        promptBatteryOptimizationIfNeeded().catch(console.warn);
+      }
       
     } catch (error) {
       console.error('❌ Error crítico al presionar botón de idioma:', error);
@@ -1015,7 +1069,7 @@ function AppScreen() {
         [{ text: t("alerts.ok") }]
       );
     }
-  }, [activeLangs, createSocket, waitForSocketConnection, t]);
+  }, [activeLangs, createSocket, waitForSocketConnection, t, promptBatteryOptimizationIfNeeded]);
 
   useEffect(() => {
     const initListening = async () => {

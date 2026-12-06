@@ -71,5 +71,11 @@
     "activeLangs": "Active languages:",
     "state": "Status:",
     "language": "Language:"
+  },
+  "batteryPrompt": {
+    "title": "Keep the translation from cutting out",
+    "body": "On some Android phones battery saving freezes the app when the screen is off and the translation stops. Tap “Adjust” and choose “Don’t optimize” or “Unrestricted” for Live translation.",
+    "adjust": "Adjust",
+    "later": "Not now"
   }
 }

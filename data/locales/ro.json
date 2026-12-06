@@ -71,5 +71,11 @@
     "activeLangs": "Limbi active:",
     "state": "Stare:",
     "language": "Limbă:"
+  },
+  "batteryPrompt": {
+    "title": "Ca traducerea să nu se întrerupă",
+    "body": "Pe unele telefoane Android economisirea bateriei blochează aplicația când ecranul este stins și traducerea se oprește. Apasă „Setează” și alege „Nu optimiza” sau „Fără restricții” pentru Traducere live.",
+    "adjust": "Setează",
+    "later": "Nu acum"
   }
 }

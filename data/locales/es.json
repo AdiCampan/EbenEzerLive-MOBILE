@@ -71,5 +71,11 @@
     "activeLangs": "Idiomas activos:",
     "state": "Estado:",
     "language": "Idioma:"
+  },
+  "batteryPrompt": {
+    "title": "Para que no se corte la traducción",
+    "body": "En algunos móviles Android el ahorro de batería congela la app cuando la pantalla está apagada y la traducción se corta. Pulsa «Ajustar» y elige «No optimizar» o «Sin restricciones» para Traducción en vivo.",
+    "adjust": "Ajustar",
+    "later": "Ahora no"
   }
 }
