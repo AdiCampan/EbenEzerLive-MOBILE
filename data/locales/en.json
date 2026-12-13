@@ -14,14 +14,16 @@
   "languageSelector": {
     "inactiveTitle": "No languages available yet",
     "inactiveBody": "Translation is only available during the live stream (at church or when watching our YouTube live stream). If you need translation enabled for an event or have questions, open «Schedule & contact» and tap «Technical support».",
-    "hint": "Green = live. Red = not broadcasting. Translation runs only during the stream.",
+    "hint": "Green dot = live. Empty circle = not broadcasting. Translation runs only during the stream.",
     "langEs": "Spanish",
     "langEn": "English",
     "langRo": "Romanian",
     "a11yAvailable": "{{label}}, available",
     "a11yUnavailable": "{{label}}, unavailable",
     "a11yHintAvailable": "Double tap to listen in this language",
-    "a11yHintUnavailable": "Translation is only available during the live stream. Use Schedule & contact to request support."
+    "a11yHintUnavailable": "Translation is only available during the live stream. Use Schedule & contact to request support.",
+    "live": "Live",
+    "off": "Not broadcasting"
   },
   "permissions": {
     "audioTitle": "Audio permission",
@@ -48,13 +50,14 @@
   "livePlayer": {
     "stop": "Stop",
     "speakerA11y": "Toggle speaker",
-    "emergencyReset": "Audio reset",
-    "reconnecting": "Reconnecting…"
+    "emergencyReset": "Reset audio",
+    "reconnecting": "Reconnecting…",
+    "listenWord": "Listen"
   },
   "churchInfo": {
     "back": "Back",
     "backA11y": "Back to live translation",
-    "welcome": "Welcome to the live stream with simultaneous translation from Romanian Pentecostal Church EBEN-EZER Castellón de la Plana.\n\nService schedule:",
+    "welcome": "Welcome to the live stream with simultaneous translation from Romanian Pentecostal Church EBEN-EZER Castellón de la Plana.",
     "scheduleSun": "• Sundays 10:00–12:00 and 18:00–20:00",
     "scheduleTue": "• Tuesday 20:00–21:30",
     "scheduleThu": "• Thursday 20:00–21:30",
@@ -64,7 +67,8 @@
     "addressLine": "Camí de la Donació, 89, 12004, Castellón de la Plana",
     "scheduleShort": "Sundays 10:00–12:00, 18:00–20:00\nTue & Thu 20:00–21:30",
     "whatsappLabel": "WhatsApp: +34 624 227 214",
-    "whatsappPrefillMessage": "Hello, I would like information about the live stream."
+    "whatsappPrefillMessage": "Hello, I would like information about the live stream.",
+    "scheduleTitle": "Service schedule"
   },
   "debug": {
     "title": "DEBUG",

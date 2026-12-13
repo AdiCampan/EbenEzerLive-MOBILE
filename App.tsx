@@ -1,7 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import {
-  Animated,
-  Easing,
   Platform,
   NativeModules,
   AppState,
@@ -12,7 +10,8 @@ import {
   ScrollView,
   View,
   Text,
-  TouchableOpacity,
+  Image,
+  Pressable,
 } from "react-native";
 import {
   SafeAreaView,
@@ -37,6 +36,13 @@ import { LanguageSelector } from "./src/components/LanguageSelector";
 import { LiveStreamPlayer } from "./src/components/LiveStreamPlayer";
 import { ChurchInfoScreen } from "./src/components/ChurchInfoScreen";
 import { UiLanguageSwitcher } from "./src/components/UiLanguageSwitcher";
+import { BatterySheet } from "./src/components/BatterySheet";
+import { FadeInView } from "./src/components/FadeInView";
+import { Motif } from "./src/components/Motif";
+import { colors, fonts } from "./src/theme/tokens";
+import { readInboundAudioLevel } from "./src/theme/stitch";
+import { useAppFonts } from "./src/theme/useAppFonts";
+import logo from "./assets/logo2.webp";
 import { I18nProvider, useI18n } from "./src/i18n/I18nContext";
 import {
   canAttemptReconnect,
@@ -221,6 +227,7 @@ function AppScreen() {
   const [language, setLanguage] = useState<string | null>(null);
   const [status, setStatus] = useState("idle");
   const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);
+  const [batterySheetVisible, setBatterySheetVisible] = useState(false);
   const [showInfoScreen, setShowInfoScreen] = useState(false);
   const [speakerOn, setSpeakerOn] = useState(false);
   const [wsState, setWsState] = useState<"init" | "open" | "error" | "close">(
@@ -979,22 +986,18 @@ function AppScreen() {
     });
     if (!shouldPrompt) return;
     logStreamEvent("info", "battery.optimization_prompt_shown");
-    Alert.alert(t("batteryPrompt.title"), t("batteryPrompt.body"), [
-      {
-        text: t("batteryPrompt.later"),
-        style: "cancel",
-        onPress: () => {
-          setBatteryPromptDismissedAt(Date.now()).catch(console.warn);
-        },
-      },
-      {
-        text: t("batteryPrompt.adjust"),
-        onPress: () => {
-          safeAudioModuleCall("openBatteryOptimizationSettings");
-        },
-      },
-    ]);
-  }, [t]);
+    setBatterySheetVisible(true);
+  }, []);
+
+  const handleBatteryLater = useCallback(() => {
+    setBatterySheetVisible(false);
+    setBatteryPromptDismissedAt(Date.now()).catch(console.warn);
+  }, []);
+
+  const handleBatteryAdjust = useCallback(() => {
+    setBatterySheetVisible(false);
+    safeAudioModuleCall("openBatteryOptimizationSettings");
+  }, []);
 
   const handleSelectLanguage = useCallback(async (code: string) => {
     const active = activeLangs[code as keyof typeof activeLangs];
@@ -1268,60 +1271,58 @@ function AppScreen() {
     }
   }, [configureListenerAudio, reconnectWebRtc]);
 
-  // --- Animación audio ---
-  const animScale = useRef(new Animated.Value(1)).current;
+  // --- Nivel real del audio recibido (para el medidor de puntadas) ---
+  // Se guarda en una ref: no re-renderiza la pantalla. null = el sistema no da el dato.
+  const audioLevelRef = useRef<number | null>(null);
   useEffect(() => {
-    let animation: Animated.CompositeAnimation | null = null;
-    if (remoteStream) {
-      animation = Animated.loop(
-        Animated.sequence([
-          Animated.timing(animScale, {
-            toValue: 1.3,
-            duration: 470,
-            useNativeDriver: true,
-            easing: Easing.inOut(Easing.ease),
-          }),
-          Animated.timing(animScale, {
-            toValue: 1,
-            duration: 470,
-            useNativeDriver: true,
-            easing: Easing.inOut(Easing.ease),
-          }),
-        ])
-      );
-      animation.start();
-    } else animScale.setValue(1);
+    if (!remoteStream) {
+      audioLevelRef.current = null;
+      return undefined;
+    }
+    let cancelled = false;
+    const id = setInterval(async () => {
+      const pc = pcRef.current as unknown as { getStats?: () => Promise<unknown> } | null;
+      if (!pc?.getStats) {
+        audioLevelRef.current = null;
+        return;
+      }
+      try {
+        const report = await pc.getStats();
+        if (!cancelled) audioLevelRef.current = readInboundAudioLevel(report);
+      } catch {
+        if (!cancelled) audioLevelRef.current = null;
+      }
+    }, 250);
     return () => {
-      if (animation) animation.stop();
+      cancelled = true;
+      clearInterval(id);
+      audioLevelRef.current = null;
     };
-  }, [remoteStream, animScale]);
+  }, [remoteStream]);
 
   // ---------- UI ----------
   if (showInfoScreen) {
     return (
-      <SafeAreaView
-        style={{ flex: 1, backgroundColor: "#171f2e" }}
-        edges={["top", "bottom"]}
-      >
-        <View
-          style={[styles.titleBand, styles.infoScreenTitleBand, { paddingTop: insets.top + 8 }]}
-        >
-          <TouchableOpacity
+      <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
+        <View style={[styles.titleBand, styles.infoScreenTitleBand, { paddingTop: insets.top + 8 }]}>
+          <Pressable
             style={styles.infoHeaderBack}
             onPress={() => setShowInfoScreen(false)}
             accessibilityRole="button"
             accessibilityLabel={t("churchInfo.backA11y")}
             hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
           >
-            <ChevronLeft size={24} color="#3ee8ef" />
+            <ChevronLeft size={24} color={colors.white} />
             <Text style={styles.infoHeaderBackText}>{t("churchInfo.back")}</Text>
-          </TouchableOpacity>
+          </Pressable>
           <Text style={[styles.title, styles.infoScreenTitleText]} numberOfLines={1}>
             {t("app.titleInfo")}
           </Text>
           <View style={styles.infoHeaderBalance} pointerEvents="none" />
         </View>
-        <ChurchInfoScreen />
+        <FadeInView style={styles.fill}>
+          <ChurchInfoScreen />
+        </FadeInView>
         <View style={[styles.footerBand, { paddingBottom: insets.bottom + 8 }]}>
           <Text style={styles.footer}>{t("app.footerCopyright")}</Text>
         </View>
@@ -1329,57 +1330,59 @@ function AppScreen() {
     );
   }
 
+  const listening = shouldShowLivePlayerWhileListening(language, status);
+
   return (
-    <SafeAreaView
-      style={{ flex: 1, backgroundColor: "#171f2e" }}
-      edges={["top", "bottom"]}
-    >
+    <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
       <View style={[styles.titleBand, { paddingTop: insets.top + 8 }]}>
-        <Text style={styles.title}>{t("app.titleMain")}</Text>
+        <View style={styles.brandRow}>
+          <Image source={logo} style={styles.logo} accessibilityIgnoresInvertColors />
+          <Text style={styles.title}>{t("app.titleMain")}</Text>
+        </View>
       </View>
       <ScrollView
         contentContainerStyle={[
           styles.container,
-          {
-            paddingBottom: insets.bottom + 90,
-            paddingTop: insets.top + 60,
-          },
+          { paddingBottom: insets.bottom + 90, paddingTop: insets.top + 64 },
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.subtitle}>{t("app.subtitle")}</Text>
+        {!listening ? (
+          <Text style={styles.subtitle}>{t("app.subtitle")}</Text>
+        ) : null}
         <UiLanguageSwitcher />
-        {!shouldShowLivePlayerWhileListening(language, status) ? (
-          <LanguageSelector
-            activeLangs={activeLangs}
-            onSelectLanguage={handleSelectLanguage}
-          />
-        ) : (
-          <LiveStreamPlayer
-            remoteStream={remoteStream}
-            animScale={animScale}
-            stopListening={stopListening}
-            speakerOn={speakerOn}
-            toggleSpeaker={toggleSpeaker}
-            emergencyAudioReset={emergencyAudioReset}
-            isReconnecting={resolveLivePlayerReconnectingVisible(
-              status,
-              Boolean(remoteStream),
-              getIceConnectionState()
-            )}
-          />
-        )}
-        <View style={styles.serviceTimesBar}>
+        <FadeInView key={listening ? "player" : "selector"} style={styles.fullWidth}>
+          {!listening ? (
+            <LanguageSelector activeLangs={activeLangs} onSelectLanguage={handleSelectLanguage} />
+          ) : (
+            <LiveStreamPlayer
+              remoteStream={remoteStream}
+              levelRef={audioLevelRef}
+              language={language}
+              stopListening={stopListening}
+              speakerOn={speakerOn}
+              toggleSpeaker={toggleSpeaker}
+              emergencyAudioReset={emergencyAudioReset}
+              isReconnecting={resolveLivePlayerReconnectingVisible(
+                status,
+                Boolean(remoteStream),
+                getIceConnectionState()
+              )}
+            />
+          )}
+        </FadeInView>
+        <View style={styles.serviceTimes}>
           <Text style={styles.serviceTimesText}>{t("app.serviceTimes")}</Text>
         </View>
-        <TouchableOpacity
-          style={styles.infoNavButton}
+        <Pressable
+          style={({ pressed }) => [styles.infoNavButton, pressed && styles.pressed]}
           onPress={() => setShowInfoScreen(true)}
+          accessibilityRole="button"
           accessibilityLabel={t("app.infoNavA11y")}
         >
-          <Info size={20} color="#3ee8ef" />
+          <Info size={20} color={colors.white} />
           <Text style={styles.infoNavLabel}>{t("app.scheduleContact")}</Text>
-        </TouchableOpacity>
+        </Pressable>
         {__DEV__ && (
           <View style={styles.debugBox}>
             <Text style={styles.debugTitle}>{t("debug.title")}</Text>
@@ -1387,29 +1390,33 @@ function AppScreen() {
               WS: {wsState} {wsError ? `(${wsError})` : ""}
             </Text>
             <Text style={styles.debugLine}>
-              {t("debug.activeLangs")} es {activeLangs.es ? "✓" : "×"} · en{" "}
-              {activeLangs.en ? "✓" : "×"} · ro {activeLangs.ro ? "✓" : "×"}
+              {t("debug.activeLangs")} es {activeLangs.es ? "✓" : "×"} · en {activeLangs.en ? "✓" : "×"} · ro{" "}
+              {activeLangs.ro ? "✓" : "×"}
             </Text>
             <Text style={styles.debugLine}>
-              {t("debug.state")} {status} · {t("debug.language")}{" "}
-              {language ?? "-"}
+              {t("debug.state")} {status} · {t("debug.language")} {language ?? "-"}
             </Text>
           </View>
         )}
       </ScrollView>
       <View style={[styles.footerBand, { paddingBottom: insets.bottom + 8 }]}>
+        <Motif name="rombo" color={colors.redOnDark} cell={3} />
         <Text style={styles.footer}>{t("app.footerCopyright")}</Text>
       </View>
+      <BatterySheet visible={batterySheetVisible} onAdjust={handleBatteryAdjust} onLater={handleBatteryLater} />
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.night },
+  fill: { flex: 1 },
+  fullWidth: { width: "100%" },
   container: {
     flexGrow: 1,
     minHeight: "100%",
-    padding: 16,
-    backgroundColor: "#171f2e",
+    paddingHorizontal: 20,
+    backgroundColor: colors.night,
     alignItems: "center",
   },
   titleBand: {
@@ -1417,125 +1424,79 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     top: 0,
-    paddingVertical: 8,
-    backgroundColor: "#171f2e",
-    alignItems: "center",
-    borderBottomWidth: 1,
-    borderBottomColor: "#334060",
+    paddingBottom: 10,
+    paddingHorizontal: 20,
+    backgroundColor: colors.night,
+    borderBottomWidth: 2,
+    borderStyle: "dashed",
+    borderBottomColor: colors.surfaceLine,
     zIndex: 50,
   },
+  brandRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  logo: { width: 32, height: 32, borderRadius: 16 },
   infoScreenTitleBand: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 4,
   },
-  infoHeaderBack: {
-    flexDirection: "row",
-    alignItems: "center",
-    width: 120,
-  },
-  infoHeaderBackText: {
-    color: "#3ee8ef",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  infoScreenTitleText: {
-    flex: 1,
-    textAlign: "center",
-    fontSize: 17,
-    paddingHorizontal: 4,
-  },
-  infoHeaderBalance: {
-    width: 120,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: "700",
-    color: "#f4f7fb",
-    margin: 0,
-  },
+  infoHeaderBack: { flexDirection: "row", alignItems: "center", width: 120, minHeight: 44 },
+  infoHeaderBackText: { fontFamily: fonts.bodyBold, color: colors.white, fontSize: 16 },
+  infoScreenTitleText: { flex: 1, textAlign: "center", fontSize: 22, paddingHorizontal: 4 },
+  infoHeaderBalance: { width: 120 },
+  title: { fontFamily: fonts.display, fontSize: 26, lineHeight: 30, color: colors.white, margin: 0 },
   subtitle: {
-    fontSize: 15,
-    color: "#b7cced",
-    textAlign: "center",
+    fontFamily: fonts.body,
+    fontSize: 16,
+    color: colors.linen,
     marginBottom: 20,
-    paddingHorizontal: 8,
-    lineHeight: 22,
-  },
-  serviceTimesBar: {
-    marginTop: 24,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    backgroundColor: "#222e3c",
-    borderRadius: 12,
+    lineHeight: 24,
     alignSelf: "stretch",
-    alignItems: "center",
   },
-  serviceTimesText: {
-    color: "#5de6fa",
-    fontSize: 13,
-    fontWeight: "600",
-  },
+  serviceTimes: { marginTop: 24, alignSelf: "stretch" },
+  serviceTimesText: { fontFamily: fonts.bodyMedium, color: colors.mutedOnDark, fontSize: 14, lineHeight: 20 },
   infoNavButton: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
+    gap: 10,
     marginTop: 16,
-    paddingVertical: 12,
+    minHeight: 52,
     paddingHorizontal: 20,
-    borderRadius: 12,
-    backgroundColor: "#222e3c",
-    borderWidth: 1.2,
-    borderColor: "#283753",
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: colors.mutedOnDark,
     alignSelf: "stretch",
   },
-  infoNavLabel: {
-    color: "#3ee8ef",
-    fontSize: 15,
-    fontWeight: "600",
-    marginLeft: 8,
-  },
-  footer: {
-    color: "#b7cced",
-    fontSize: 10,
-    fontWeight: "500",
-  },
+  infoNavLabel: { fontFamily: fonts.bodyBold, color: colors.white, fontSize: 16 },
+  pressed: { transform: [{ scale: 0.98 }] },
+  footer: { fontFamily: fonts.body, color: colors.mutedOnDark, fontSize: 11, marginTop: 4 },
   debugBox: {
-    backgroundColor: "#0f1624",
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: "#334060",
-    borderRadius: 10,
+    borderColor: colors.surfaceLine,
+    borderRadius: 6,
     padding: 10,
-    marginBottom: 10,
+    marginTop: 16,
     alignSelf: "stretch",
   },
-  debugTitle: {
-    color: "#b7cced",
-    fontSize: 12,
-    fontWeight: "700",
-    marginBottom: 4,
-  },
-  debugLine: {
-    color: "#e3f6fb",
-    fontSize: 12,
-    marginBottom: 2,
-  },
+  debugTitle: { color: colors.mutedOnDark, fontSize: 12, fontWeight: "700", marginBottom: 4 },
+  debugLine: { color: colors.linen, fontSize: 12, marginBottom: 2 },
   footerBand: {
     position: "absolute",
     left: 0,
     right: 0,
     bottom: 0,
-    paddingVertical: 2,
-    backgroundColor: "#222e3cdd",
+    paddingTop: 6,
+    backgroundColor: colors.night,
     alignItems: "center",
-    borderTopWidth: 1,
-    borderTopColor: "#334060",
     zIndex: 50,
   },
 });
 
 export default function App() {
+  const fontsReady = useAppFonts();
+  if (!fontsReady) return <View style={{ flex: 1, backgroundColor: colors.night }} />;
   return (
     <SafeAreaProvider>
       <I18nProvider>

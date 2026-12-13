@@ -1,4 +1,5 @@
 import React from "react";
+import { fireEvent } from "@testing-library/react-native";
 import { LanguageSelector } from "../src/components/LanguageSelector";
 
 import { renderWithI18n } from "../test/renderWithI18n";
@@ -26,7 +27,7 @@ describe("LanguageSelector", () => {
     const { getByText } = renderWithI18n(
       <LanguageSelector activeLangs={activeLangs} onSelectLanguage={mockOnSelectLanguage} />
     );
-    expect(getByText(/Verde = en directo/)).toBeTruthy();
+    expect(getByText(/Punto verde = en directo/)).toBeTruthy();
   });
 
   it("does not show inactive banner when any language is active", () => {
@@ -35,6 +36,30 @@ describe("LanguageSelector", () => {
       <LanguageSelector activeLangs={activeLangs} onSelectLanguage={mockOnSelectLanguage} />
     );
     expect(queryByText("Aún no hay idiomas disponibles")).toBeNull();
+  });
+
+  it("labels each band with live or not broadcasting (never by colour alone)", () => {
+    const { getByText } = renderWithI18n(
+      <LanguageSelector
+        activeLangs={{ es: true, en: false, ro: false }}
+        onSelectLanguage={mockOnSelectLanguage}
+      />
+    );
+    expect(getByText("Español · En directo")).toBeTruthy();
+    expect(getByText("Inglés · Sin emisión")).toBeTruthy();
+  });
+
+  it("selects only an active language", () => {
+    const { getByLabelText } = renderWithI18n(
+      <LanguageSelector
+        activeLangs={{ es: true, en: false, ro: false }}
+        onSelectLanguage={mockOnSelectLanguage}
+      />
+    );
+    fireEvent.press(getByLabelText("Español, disponible"));
+    fireEvent.press(getByLabelText("Inglés, no disponible"));
+    expect(mockOnSelectLanguage).toHaveBeenCalledTimes(1);
+    expect(mockOnSelectLanguage).toHaveBeenCalledWith("es");
   });
 
   it("renders all three language options", () => {

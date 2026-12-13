@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 
 import { UI_LOCALES, type UiLocale } from "../i18n/uiLocale";
 import { useI18n } from "../i18n/I18nContext";
+import { colors, fonts } from "../theme/tokens";
 
 const SHORT_LABEL: Record<UiLocale, string> = {
   es: "ES",
@@ -46,42 +47,20 @@ export function UiLanguageSwitcher(): React.ReactElement {
 }
 
 const styles = StyleSheet.create({
-  wrap: {
-    width: "100%",
-    marginBottom: 16,
-    alignItems: "center",
-  },
-  label: {
-    fontSize: 13,
-    color: "#8fa3c4",
-    marginBottom: 8,
-    fontWeight: "600",
-  },
-  row: {
-    flexDirection: "row",
-    justifyContent: "center",
-    gap: 10,
-  },
+  wrap: { width: "100%", marginBottom: 16, alignItems: "flex-start" },
+  label: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.mutedOnDark, marginBottom: 8 },
+  row: { flexDirection: "row", gap: 10 },
   chip: {
-    minWidth: 52,
-    paddingVertical: 8,
+    minWidth: 56,
+    minHeight: 44,
     paddingHorizontal: 14,
-    borderRadius: 10,
-    backgroundColor: "#222e3c",
-    borderWidth: 1.2,
-    borderColor: "#283753",
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: colors.surfaceLine,
     alignItems: "center",
+    justifyContent: "center",
   },
-  chipSelected: {
-    borderColor: "#3ee8ef",
-    backgroundColor: "#1a3048",
-  },
-  chipText: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: "#b7cced",
-  },
-  chipTextSelected: {
-    color: "#3ee8ef",
-  },
+  chipSelected: { borderColor: colors.redOnDark, backgroundColor: colors.red },
+  chipText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.mutedOnDark },
+  chipTextSelected: { color: colors.white },
 });

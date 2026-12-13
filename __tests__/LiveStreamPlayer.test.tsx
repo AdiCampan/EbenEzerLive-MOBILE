@@ -1,18 +1,15 @@
 import React from "react";
-import { Animated } from "react-native";
-
+import { fireEvent } from "@testing-library/react-native";
 import { LiveStreamPlayer } from "../src/components/LiveStreamPlayer";
 
 import { renderWithI18n } from "../test/renderWithI18n";
 
-const mockAnimScale = new Animated.Value(1);
 const mockStopListening = jest.fn();
 const mockToggleSpeaker = jest.fn();
 const mockEmergencyAudioReset = jest.fn();
 
 const defaultProps = {
   remoteStream: null,
-  animScale: mockAnimScale,
   stopListening: mockStopListening,
   speakerOn: false,
   toggleSpeaker: mockToggleSpeaker,
@@ -27,6 +24,18 @@ describe("LiveStreamPlayer", () => {
   it("renders stop button", () => {
     const { getByText } = renderWithI18n(<LiveStreamPlayer {...defaultProps} />);
     expect(getByText("Detener")).toBeTruthy();
+  });
+
+  it("shows the live status with the language when listening", () => {
+    const { getByText } = renderWithI18n(<LiveStreamPlayer {...defaultProps} language="es" />);
+    expect(getByText("Español · En directo")).toBeTruthy();
+    expect(getByText("Escucha")).toBeTruthy();
+  });
+
+  it("calls stopListening when pressing stop", () => {
+    const { getByText } = renderWithI18n(<LiveStreamPlayer {...defaultProps} />);
+    fireEvent.press(getByText("Detener"));
+    expect(mockStopListening).toHaveBeenCalledTimes(1);
   });
 
   it("shows reconnecting label when isReconnecting is true", () => {

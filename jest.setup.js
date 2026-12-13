@@ -89,6 +89,8 @@ jest.mock('react-native-svg', () => ({
   Svg: 'Svg',
   Path: 'Path',
   Defs: 'Defs',
+  Pattern: 'Pattern',
+  Rect: 'Rect',
   Stop: 'Stop',
   LinearGradient: 'LinearGradient',
 }));
@@ -115,3 +117,10 @@ NativeModules.AudioModeModule = {
   stopCleanupService: jest.fn(),
   forceNormalAudioMode: jest.fn(),
 };
+
+// Fuentes: en los tests no se cargan; se dan por listas.
+jest.mock('expo-font', () => ({
+  useFonts: () => [true, null],
+  isLoaded: () => true,
+  loadAsync: jest.fn(() => Promise.resolve()),
+}));

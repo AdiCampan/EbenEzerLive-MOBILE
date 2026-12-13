@@ -14,14 +14,16 @@
   "languageSelector": {
     "inactiveTitle": "Aún no hay idiomas disponibles",
     "inactiveBody": "La traducción solo está disponible durante la transmisión en directo (en la iglesia o al ver nuestro directo en YouTube). Si necesitas activar la traducción para un evento o tienes dudas, abre «Horario y contacto» y pulsa «Soporte técnico».",
-    "hint": "Verde = en directo. Rojo = sin emisión. La traducción solo funciona durante el stream.",
+    "hint": "Punto verde = en directo. Círculo vacío = sin emisión. La traducción solo funciona durante el stream.",
     "langEs": "Español",
     "langEn": "Inglés",
     "langRo": "Rumano",
     "a11yAvailable": "{{label}}, disponible",
     "a11yUnavailable": "{{label}}, no disponible",
     "a11yHintAvailable": "Pulsa dos veces para escuchar en este idioma",
-    "a11yHintUnavailable": "La traducción solo está disponible durante el directo. Usa Horario y contacto para solicitar ayuda."
+    "a11yHintUnavailable": "La traducción solo está disponible durante el directo. Usa Horario y contacto para solicitar ayuda.",
+    "live": "En directo",
+    "off": "Sin emisión"
   },
   "permissions": {
     "audioTitle": "Permiso de audio",
@@ -48,13 +50,14 @@
   "livePlayer": {
     "stop": "Detener",
     "speakerA11y": "Alternar altavoz",
-    "emergencyReset": "Reinicio de audio",
-    "reconnecting": "Reconectando…"
+    "emergencyReset": "Reiniciar audio",
+    "reconnecting": "Reconectando…",
+    "listenWord": "Escucha"
   },
   "churchInfo": {
     "back": "Volver",
     "backA11y": "Volver a traducción en vivo",
-    "welcome": "Bienvenido al directo con traducción simultánea de la Iglesia pentecostal rumana EBEN-EZER Castellón de la Plana.\n\nHorario de cultos:",
+    "welcome": "Bienvenido al directo con traducción simultánea de la Iglesia pentecostal rumana EBEN-EZER Castellón de la Plana.",
     "scheduleSun": "• Domingos 10:00–12:00 y 18:00–20:00",
     "scheduleTue": "• Martes 20:00–21:30",
     "scheduleThu": "• Jueves 20:00–21:30",
@@ -64,7 +67,8 @@
     "addressLine": "Camí de la Donació, 89, 12004, Castellón de la Plana",
     "scheduleShort": "Domingos 10:00–12:00, 18:00–20:00\nMartes y jueves 20:00–21:30",
     "whatsappLabel": "WhatsApp: +34 624 227 214",
-    "whatsappPrefillMessage": "Hola, quisiera información sobre la transmisión."
+    "whatsappPrefillMessage": "Hola, quisiera información sobre la transmisión.",
+    "scheduleTitle": "Horario de cultos"
   },
   "debug": {
     "title": "DEBUG",

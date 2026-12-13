@@ -14,14 +14,16 @@
   "languageSelector": {
     "inactiveTitle": "Încă nu sunt limbi disponibile",
     "inactiveBody": "Traducerea este disponibilă doar în timpul transmisiunii live (la biserică sau când urmărești live-ul nostru pe YouTube). Dacă ai nevoie de traducere pentru un eveniment sau întrebări, deschide «Program și contact» și apasă «Suport tehnic».",
-    "hint": "Verde = live. Roșu = nu se transmite. Traducerea funcționează doar în timpul streamului.",
+    "hint": "Punct verde = live. Cerc gol = nu se transmite. Traducerea funcționează doar în timpul streamului.",
     "langEs": "Spaniolă",
     "langEn": "Engleză",
     "langRo": "Română",
     "a11yAvailable": "{{label}}, disponibil",
     "a11yUnavailable": "{{label}}, indisponibil",
     "a11yHintAvailable": "Atinge de două ori pentru a asculta în această limbă",
-    "a11yHintUnavailable": "Traducerea este disponibilă doar în timpul transmisiunii live. Folosește Program și contact pentru suport."
+    "a11yHintUnavailable": "Traducerea este disponibilă doar în timpul transmisiunii live. Folosește Program și contact pentru suport.",
+    "live": "Live",
+    "off": "Fără transmisie"
   },
   "permissions": {
     "audioTitle": "Permisiune audio",
@@ -48,13 +50,14 @@
   "livePlayer": {
     "stop": "Oprește",
     "speakerA11y": "Comută difuzorul",
-    "emergencyReset": "Reset audio",
-    "reconnecting": "Reconectare…"
+    "emergencyReset": "Resetează audio",
+    "reconnecting": "Reconectare…",
+    "listenWord": "Ascultă"
   },
   "churchInfo": {
     "back": "Înapoi",
     "backA11y": "Înapoi la traducerea live",
-    "welcome": "Bine ai venit la transmisiunea live cu traducere simultană a Bisericii penticostale române EBEN-EZER Castellón de la Plana.\n\nProgramul serviciilor:",
+    "welcome": "Bine ai venit la transmisiunea live cu traducere simultană a Bisericii penticostale române EBEN-EZER Castellón de la Plana.",
     "scheduleSun": "• Duminică 10:00–12:00 și 18:00–20:00",
     "scheduleTue": "• Marți 20:00–21:30",
     "scheduleThu": "• Joi 20:00–21:30",
@@ -64,7 +67,8 @@
     "addressLine": "Camí de la Donació, 89, 12004, Castellón de la Plana",
     "scheduleShort": "Duminică 10:00–12:00, 18:00–20:00\nMarți și joi 20:00–21:30",
     "whatsappLabel": "WhatsApp: +34 624 227 214",
-    "whatsappPrefillMessage": "Bună, aș dori informații despre transmisiune."
+    "whatsappPrefillMessage": "Bună, aș dori informații despre transmisiune.",
+    "scheduleTitle": "Programul serviciilor"
   },
   "debug": {
     "title": "DEBUG",

@@ -1,12 +1,12 @@
 import React from "react";
-import { View, TouchableOpacity, Image, Text, StyleSheet } from "react-native";
-
-import spanishFlag from "../../assets/spanish-flag4.webp";
-import englishFlag from "../../assets/english-flag.webp";
-import romanianFlag from "../../assets/romanian-flag2.webp";
+import { View, Pressable, Text, StyleSheet } from "react-native";
 
 import { useI18n } from "../i18n/I18nContext";
 import { interpolateTemplate } from "../i18n/translate";
+import { colors, fonts } from "../theme/tokens";
+import type { MotifName } from "../theme/stitch";
+import { Lamp } from "./Lamp";
+import { Motif } from "./Motif";
 
 type LangCode = "es" | "en" | "ro";
 
@@ -15,69 +15,74 @@ interface LanguageSelectorProps {
   onSelectLanguage: (code: string) => void;
 }
 
-export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
-  activeLangs,
-  onSelectLanguage,
-}) => {
+// Cada idioma es una franja con su palabra y su motivo propio (rombo, cruz, zigzag).
+const LANGUAGES: { code: LangCode; labelKey: string; word: string; motif: MotifName }[] = [
+  { code: "es", labelKey: "languageSelector.langEs", word: "Escucha", motif: "rombo" },
+  { code: "en", labelKey: "languageSelector.langEn", word: "Listen", motif: "cruz" },
+  { code: "ro", labelKey: "languageSelector.langRo", word: "Ascultă", motif: "zig" },
+];
+
+export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ activeLangs, onSelectLanguage }) => {
   const { t } = useI18n();
 
-  const LANGUAGES: { code: LangCode; labelKey: string; img: number }[] = [
-    { code: "es", labelKey: "languageSelector.langEs", img: spanishFlag },
-    { code: "en", labelKey: "languageSelector.langEn", img: englishFlag },
-    { code: "ro", labelKey: "languageSelector.langRo", img: romanianFlag },
-  ];
-
   const hasAnyActive = activeLangs.es || activeLangs.en || activeLangs.ro;
-  const allInactive = !hasAnyActive;
 
   return (
     <View style={styles.wrapper}>
-      {allInactive && (
+      {!hasAnyActive ? (
         <View style={styles.inactiveBanner} accessible accessibilityRole="summary">
           <Text style={styles.inactiveBannerTitle}>{t("languageSelector.inactiveTitle")}</Text>
           <Text style={styles.inactiveBannerText}>{t("languageSelector.inactiveBody")}</Text>
         </View>
-      )}
-      {!allInactive && hasAnyActive && (
+      ) : (
         <View style={styles.inactiveHint} accessible accessibilityRole="summary">
           <Text style={styles.inactiveHintText}>{t("languageSelector.hint")}</Text>
         </View>
       )}
-      <View style={styles.languageRow}>
-        {LANGUAGES.map(({ code, labelKey, img }) => {
+      <View style={styles.bands}>
+        {LANGUAGES.map(({ code, labelKey, word, motif }) => {
           const active = activeLangs[code];
           const label = t(labelKey);
           const a11yTemplate = active
             ? t("languageSelector.a11yAvailable")
             : t("languageSelector.a11yUnavailable");
-          const accessibilityLabel = interpolateTemplate(a11yTemplate, {
-            label,
-          });
+          const accessibilityLabel = interpolateTemplate(a11yTemplate, { label });
           const accessibilityHint = active
             ? t("languageSelector.a11yHintAvailable")
             : t("languageSelector.a11yHintUnavailable");
           return (
-            <TouchableOpacity
+            <Pressable
               key={code}
               onPress={() => onSelectLanguage(code)}
               disabled={!active}
-              style={[styles.langBtn, !active && styles.langBtnInactive]}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              style={({ pressed }) => [
+                styles.band,
+                active ? styles.bandLive : styles.bandOff,
+                pressed && styles.bandPressed,
+              ]}
+              hitSlop={6}
+              accessibilityRole="button"
               accessibilityLabel={accessibilityLabel}
               accessibilityHint={accessibilityHint}
               accessibilityState={{ disabled: !active }}
             >
-              <View style={styles.flagCircle}>
-                <Image source={img} style={styles.flagImg} resizeMode="cover" />
+              <View style={styles.statusRow}>
+                <Lamp state={active ? "live" : "off"} />
+                <Text style={styles.statusText}>
+                  {label} · {active ? t("languageSelector.live") : t("languageSelector.off")}
+                </Text>
               </View>
-              <Text style={styles.langText}>{label}</Text>
-              <View
-                style={[
-                  styles.langStatusCircle,
-                  { backgroundColor: active ? "#38e37e" : "#e84545" },
-                ]}
-              />
-            </TouchableOpacity>
+              <Text style={[styles.word, !active && styles.wordOff]}>{word}</Text>
+              <View style={styles.motifWrap}>
+                <Motif
+                  name={motif}
+                  color={active ? colors.redOnDark : colors.mutedOnDark}
+                  cell={6}
+                  dashed={!active}
+                  faded={!active}
+                />
+              </View>
+            </Pressable>
           );
         })}
       </View>
@@ -86,90 +91,56 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
 };
 
 const styles = StyleSheet.create({
-  wrapper: {
-    width: "100%",
-    marginBottom: 10,
-  },
+  wrapper: { width: "100%" },
   inactiveBanner: {
-    backgroundColor: "#1e2a3a",
-    borderRadius: 12,
+    borderRadius: 6,
     padding: 16,
     marginBottom: 16,
-    borderWidth: 1,
-    borderColor: "#334060",
+    borderWidth: 2,
+    borderStyle: "dashed",
+    borderColor: colors.mutedOnDark,
   },
   inactiveBannerTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#f4f7fb",
-    marginBottom: 8,
-  },
-  inactiveBannerText: {
-    fontSize: 14,
-    color: "#b7cced",
-    lineHeight: 21,
-  },
-  inactiveHint: {
-    marginBottom: 10,
-  },
-  inactiveHintText: {
-    fontSize: 13,
-    color: "#8fa3c4",
-    textAlign: "center",
-    fontStyle: "italic",
-  },
-  languageRow: {
-    flexDirection: "row",
-    justifyContent: "space-around",
-    width: "100%",
-  },
-  langBtn: {
-    backgroundColor: "#222e3c",
-    borderRadius: 14,
-    padding: 16,
-    alignItems: "center",
-    justifyContent: "center",
-    minWidth: 100,
-    minHeight: 44,
-    shadowColor: "#161d28",
-    shadowOpacity: 0.2,
-    shadowRadius: 10,
-    elevation: 6,
-    borderWidth: 1.2,
-    borderColor: "#283753",
-  },
-  langBtnInactive: {
-    opacity: 0.5,
-  },
-  flagCircle: {
-    width: 60,
-    height: 60,
-    borderRadius: 40,
-    overflow: "hidden",
-    borderWidth: 2,
-    borderColor: "#171f2e",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#222e3c",
+    fontFamily: fonts.displayBold,
+    fontSize: 22,
+    color: colors.white,
     marginBottom: 6,
   },
-  flagImg: {
-    width: "100%",
-    height: "100%",
+  inactiveBannerText: {
+    fontFamily: fonts.body,
+    fontSize: 15,
+    color: colors.mutedOnDark,
+    lineHeight: 22,
   },
-  langText: {
-    fontSize: 12,
-    color: "#68a0ed",
-    fontWeight: "600",
-    textAlign: "center",
+  inactiveHint: { marginBottom: 14 },
+  inactiveHintText: {
+    fontFamily: fonts.body,
+    fontSize: 14,
+    color: colors.mutedOnDark,
+    lineHeight: 20,
   },
-  langStatusCircle: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
+  bands: { gap: 12 },
+  band: {
+    borderRadius: 6,
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 12,
+    backgroundColor: colors.surface,
+    minHeight: 44,
+  },
+  bandLive: { borderWidth: 2, borderColor: colors.redOnDark },
+  // Borde discontinuo = hilo sin coser: no hay emisión.
+  bandOff: { borderWidth: 2, borderStyle: "dashed", borderColor: colors.surfaceLine },
+  bandPressed: { transform: [{ scale: 0.98 }] },
+  statusRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  statusText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.white },
+  word: {
+    fontFamily: fonts.display,
+    fontSize: 44,
+    lineHeight: 50,
+    color: colors.white,
     marginTop: 4,
-    alignSelf: "center",
-    borderWidth: 1.5,
-    borderColor: "#222e3c",
   },
+  wordOff: { color: colors.mutedOnDark },
+  motifWrap: { marginTop: 6 },
 });
