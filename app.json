@@ -27,7 +27,7 @@
         "NSMicrophoneUsageDescription": "Esta app usa el micrófono para audio en transmisiones en vivo.",
         "NSLocalNetworkUsageDescription": "Esta app necesita acceso a la red local para conectarse a servidores de streaming y WebRTC."
       },
-      "buildNumber": "34",
+      "buildNumber": "35",
       "bundleIdentifier": "com.cds.eben-ezer-live"
     },
     "android": {
@@ -41,7 +41,7 @@
         "FOREGROUND_SERVICE_MEDIA_PLAYBACK"
       ],
       "playStoreUrl": "https://play.google.com/store/apps/details?id=com.cds.eben_ezer_live",
-      "versionCode": 31
+      "versionCode": 33
     },
     "owner": "calaespi",
     "extra": {
