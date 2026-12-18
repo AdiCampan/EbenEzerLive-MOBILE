@@ -3,7 +3,7 @@
     "name": "Traducción en vivo",
     "slug": "EbenEzerLiveExpo",
     "scheme": "eben-ezer-live",
-    "version": "1.0.11",
+    "version": "1.0.12",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
