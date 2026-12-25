@@ -3,10 +3,10 @@ import { View, Pressable, Text, StyleSheet } from "react-native";
 
 import { useI18n } from "../i18n/I18nContext";
 import { interpolateTemplate } from "../i18n/translate";
+import { Play } from "lucide-react-native";
+
 import { colors, fonts } from "../theme/tokens";
-import type { MotifName } from "../theme/stitch";
 import { Lamp } from "./Lamp";
-import { Motif } from "./Motif";
 
 type LangCode = "es" | "en" | "ro";
 
@@ -15,11 +15,11 @@ interface LanguageSelectorProps {
   onSelectLanguage: (code: string) => void;
 }
 
-// Cada idioma es una franja con su palabra y su motivo propio (rombo, cruz, zigzag).
-const LANGUAGES: { code: LangCode; labelKey: string; word: string; motif: MotifName }[] = [
-  { code: "es", labelKey: "languageSelector.langEs", word: "Escucha", motif: "rombo" },
-  { code: "en", labelKey: "languageSelector.langEn", word: "Listen", motif: "cruz" },
-  { code: "ro", labelKey: "languageSelector.langRo", word: "Ascultă", motif: "zig" },
+// Cada idioma es un botón; el texto de la acción va en su propio idioma.
+const LANGUAGES: { code: LangCode; labelKey: string; action: string }[] = [
+  { code: "es", labelKey: "languageSelector.langEs", action: "Escuchar en español" },
+  { code: "en", labelKey: "languageSelector.langEn", action: "Listen in English" },
+  { code: "ro", labelKey: "languageSelector.langRo", action: "Ascultă în română" },
 ];
 
 export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ activeLangs, onSelectLanguage }) => {
@@ -39,8 +39,8 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ activeLangs,
           <Text style={styles.inactiveHintText}>{t("languageSelector.hint")}</Text>
         </View>
       )}
-      <View style={styles.bands}>
-        {LANGUAGES.map(({ code, labelKey, word, motif }) => {
+      <View style={styles.buttons}>
+        {LANGUAGES.map(({ code, labelKey, action }) => {
           const active = activeLangs[code];
           const label = t(labelKey);
           const a11yTemplate = active
@@ -56,9 +56,9 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ activeLangs,
               onPress={() => onSelectLanguage(code)}
               disabled={!active}
               style={({ pressed }) => [
-                styles.band,
-                active ? styles.bandLive : styles.bandOff,
-                pressed && styles.bandPressed,
+                styles.button,
+                active ? styles.buttonLive : styles.buttonOff,
+                pressed && styles.pressed,
               ]}
               hitSlop={6}
               accessibilityRole="button"
@@ -66,21 +66,15 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ activeLangs,
               accessibilityHint={accessibilityHint}
               accessibilityState={{ disabled: !active }}
             >
+              <View style={styles.actionRow}>
+                {active ? <Play color={colors.white} fill={colors.white} size={22} /> : null}
+                <Text style={[styles.action, !active && styles.textOff]}>{action}</Text>
+              </View>
               <View style={styles.statusRow}>
                 <Lamp state={active ? "live" : "off"} />
-                <Text style={styles.statusText}>
+                <Text style={[styles.statusText, !active && styles.textOff]}>
                   {label} · {active ? t("languageSelector.live") : t("languageSelector.off")}
                 </Text>
-              </View>
-              <Text style={[styles.word, !active && styles.wordOff]}>{word}</Text>
-              <View style={styles.motifWrap}>
-                <Motif
-                  name={motif}
-                  color={active ? colors.redOnDark : colors.mutedOnDark}
-                  cell={6}
-                  dashed={!active}
-                  faded={!active}
-                />
               </View>
             </Pressable>
           );
@@ -119,28 +113,21 @@ const styles = StyleSheet.create({
     color: colors.mutedOnDark,
     lineHeight: 20,
   },
-  bands: { gap: 12 },
-  band: {
-    borderRadius: 6,
-    paddingHorizontal: 16,
-    paddingTop: 14,
-    paddingBottom: 12,
-    backgroundColor: colors.surface,
-    minHeight: 44,
+  buttons: { gap: 14 },
+  button: {
+    borderRadius: 10,
+    paddingHorizontal: 18,
+    paddingVertical: 16,
+    minHeight: 88,
+    justifyContent: "center",
+    gap: 8,
   },
-  bandLive: { borderWidth: 2, borderColor: colors.redOnDark },
-  // Borde discontinuo = hilo sin coser: no hay emisión.
-  bandOff: { borderWidth: 2, borderStyle: "dashed", borderColor: colors.surfaceLine },
-  bandPressed: { transform: [{ scale: 0.98 }] },
+  buttonLive: { backgroundColor: colors.red, elevation: 4 },
+  buttonOff: { borderWidth: 1, borderColor: colors.surfaceLine },
+  pressed: { transform: [{ scale: 0.98 }] },
+  actionRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  action: { flexShrink: 1, fontFamily: fonts.bodyBold, fontSize: 22, color: colors.white },
   statusRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  statusText: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.white },
-  word: {
-    fontFamily: fonts.display,
-    fontSize: 44,
-    lineHeight: 50,
-    color: colors.white,
-    marginTop: 4,
-  },
-  wordOff: { color: colors.mutedOnDark },
-  motifWrap: { marginTop: 6 },
+  statusText: { fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.white },
+  textOff: { color: colors.mutedOnDark },
 });

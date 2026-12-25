@@ -2,21 +2,18 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export const BATTERY_PROMPT_STORAGE_KEY = "ebenezer.listener.batteryPromptDismissedAt";
 
-// Si el usuario dice "Ahora no", no se vuelve a preguntar hasta pasada una semana.
-export const BATTERY_PROMPT_REPEAT_MS = 7 * 24 * 60 * 60 * 1000;
-
+// El aviso sale una sola vez por instalacion: se guarda la fecha al mostrarlo.
+// La clave conserva su nombre antiguo para no volver a avisar a quien ya lo cerro.
 export type BatteryPromptInput = {
   platformOs: string;
   isIgnoringOptimizations: boolean | undefined;
-  lastDismissedAt: number | null;
-  now: number;
+  shownAt: number | null;
 };
 
 export function shouldPromptBatteryOptimization({
   platformOs,
   isIgnoringOptimizations,
-  lastDismissedAt,
-  now,
+  shownAt,
 }: BatteryPromptInput): boolean {
   if (platformOs !== "android") {
     return false;
@@ -25,15 +22,12 @@ export function shouldPromptBatteryOptimization({
   if (isIgnoringOptimizations !== false) {
     return false;
   }
-  if (lastDismissedAt === null) {
-    return true;
-  }
-  return now - lastDismissedAt >= BATTERY_PROMPT_REPEAT_MS;
+  return shownAt === null;
 }
 
 type Storage = Pick<typeof AsyncStorage, "getItem" | "setItem">;
 
-export async function getBatteryPromptDismissedAt(
+export async function getBatteryPromptShownAt(
   storage: Storage = AsyncStorage
 ): Promise<number | null> {
   const raw = await storage.getItem(BATTERY_PROMPT_STORAGE_KEY);
@@ -44,7 +38,7 @@ export async function getBatteryPromptDismissedAt(
   return Number.isFinite(value) ? value : null;
 }
 
-export async function setBatteryPromptDismissedAt(
+export async function setBatteryPromptShownAt(
   now: number,
   storage: Storage = AsyncStorage
 ): Promise<void> {

@@ -1,8 +1,7 @@
 import {
-  BATTERY_PROMPT_REPEAT_MS,
   BATTERY_PROMPT_STORAGE_KEY,
-  getBatteryPromptDismissedAt,
-  setBatteryPromptDismissedAt,
+  getBatteryPromptShownAt,
+  setBatteryPromptShownAt,
   shouldPromptBatteryOptimization,
 } from "../src/streaming/batteryOptimization";
 
@@ -14,19 +13,17 @@ describe("shouldPromptBatteryOptimization", () => {
       shouldPromptBatteryOptimization({
         platformOs: "ios",
         isIgnoringOptimizations: false,
-        lastDismissedAt: null,
-        now: NOW,
+        shownAt: null,
       })
     ).toBe(false);
   });
 
-  it("prompts on android when the app is optimized and never dismissed", () => {
+  it("prompts on android when the app is optimized and never shown", () => {
     expect(
       shouldPromptBatteryOptimization({
         platformOs: "android",
         isIgnoringOptimizations: false,
-        lastDismissedAt: null,
-        now: NOW,
+        shownAt: null,
       })
     ).toBe(true);
   });
@@ -36,8 +33,7 @@ describe("shouldPromptBatteryOptimization", () => {
       shouldPromptBatteryOptimization({
         platformOs: "android",
         isIgnoringOptimizations: true,
-        lastDismissedAt: null,
-        now: NOW,
+        shownAt: null,
       })
     ).toBe(false);
   });
@@ -47,31 +43,19 @@ describe("shouldPromptBatteryOptimization", () => {
       shouldPromptBatteryOptimization({
         platformOs: "android",
         isIgnoringOptimizations: undefined,
-        lastDismissedAt: null,
-        now: NOW,
+        shownAt: null,
       })
     ).toBe(false);
   });
 
-  it("waits a week after the user dismissed it", () => {
-    const base = {
-      platformOs: "android",
-      isIgnoringOptimizations: false,
-    };
+  it("never prompts again once it was shown", () => {
     expect(
       shouldPromptBatteryOptimization({
-        ...base,
-        lastDismissedAt: NOW - BATTERY_PROMPT_REPEAT_MS + 1,
-        now: NOW,
+        platformOs: "android",
+        isIgnoringOptimizations: false,
+        shownAt: NOW - 365 * 24 * 60 * 60 * 1000,
       })
     ).toBe(false);
-    expect(
-      shouldPromptBatteryOptimization({
-        ...base,
-        lastDismissedAt: NOW - BATTERY_PROMPT_REPEAT_MS,
-        now: NOW,
-      })
-    ).toBe(true);
   });
 });
 
@@ -79,8 +63,8 @@ describe("battery prompt storage", () => {
   it("returns null when nothing stored or value is invalid", async () => {
     const empty = { getItem: jest.fn().mockResolvedValue(null), setItem: jest.fn() };
     const invalid = { getItem: jest.fn().mockResolvedValue("abc"), setItem: jest.fn() };
-    await expect(getBatteryPromptDismissedAt(empty)).resolves.toBeNull();
-    await expect(getBatteryPromptDismissedAt(invalid)).resolves.toBeNull();
+    await expect(getBatteryPromptShownAt(empty)).resolves.toBeNull();
+    await expect(getBatteryPromptShownAt(invalid)).resolves.toBeNull();
   });
 
   it("round-trips the dismissal timestamp", async () => {
@@ -91,8 +75,8 @@ describe("battery prompt storage", () => {
         store[k] = v;
       }),
     };
-    await setBatteryPromptDismissedAt(NOW, storage);
+    await setBatteryPromptShownAt(NOW, storage);
     expect(storage.setItem).toHaveBeenCalledWith(BATTERY_PROMPT_STORAGE_KEY, String(NOW));
-    await expect(getBatteryPromptDismissedAt(storage)).resolves.toBe(NOW);
+    await expect(getBatteryPromptShownAt(storage)).resolves.toBe(NOW);
   });
 });

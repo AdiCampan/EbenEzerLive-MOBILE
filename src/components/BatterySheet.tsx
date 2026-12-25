@@ -5,7 +5,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useI18n } from "../i18n/I18nContext";
 import { colors, fonts, motion } from "../theme/tokens";
 import { useReducedMotion } from "../theme/useReducedMotion";
-import { Motif } from "./Motif";
 
 interface BatterySheetProps {
   visible: boolean;
@@ -51,7 +50,6 @@ export const BatterySheet: React.FC<BatterySheetProps> = ({ visible, onAdjust, o
             },
           ]}
         >
-          <Motif name="cruz" color={colors.redOnDark} cell={6} />
           <Text style={styles.title} accessibilityRole="header">
             {t("batteryPrompt.title")}
           </Text>
@@ -85,7 +83,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 20,
   },
-  title: { fontFamily: fonts.display, fontSize: 28, lineHeight: 32, color: colors.white, marginTop: 14 },
+  title: { fontFamily: fonts.display, fontSize: 28, lineHeight: 32, color: colors.white },
   body: {
     fontFamily: fonts.body,
     fontSize: 16,

@@ -6,7 +6,7 @@ import { Volume2, VolumeX } from "lucide-react-native";
 import { useI18n } from "../i18n/I18nContext";
 import { colors, fonts } from "../theme/tokens";
 import { Lamp } from "./Lamp";
-import { StitchMeter } from "./StitchMeter";
+import { LevelMeter } from "./LevelMeter";
 
 interface LiveStreamPlayerProps {
   remoteStream: MediaStream | null;
@@ -51,10 +51,8 @@ export const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = ({
         </Text>
       </View>
 
-      <Text style={styles.word}>{t("livePlayer.listenWord")}</Text>
-
       <View style={styles.meterBox}>
-        <StitchMeter levelRef={levelRef} mode={isReconnecting ? "thread" : "level"} />
+        <LevelMeter levelRef={levelRef} mode={isReconnecting ? "waiting" : "level"} />
       </View>
 
       <View style={styles.buttonsContainer}>
@@ -81,6 +79,7 @@ export const LiveStreamPlayer: React.FC<LiveStreamPlayerProps> = ({
           ) : (
             <VolumeX color={colors.white} size={24} />
           )}
+          <Text style={styles.speakerLabel}>{t("livePlayer.speaker")}</Text>
         </Pressable>
       </View>
 
@@ -99,20 +98,13 @@ const styles = StyleSheet.create({
   container: { width: "100%", marginTop: 4 },
   rtcView: { width: 1, height: 1, opacity: 0 },
   statusRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  statusText: { fontFamily: fonts.bodyBold, fontSize: 16, color: colors.mutedOnDark },
-  word: {
-    fontFamily: fonts.display,
-    fontSize: 64,
-    lineHeight: 70,
-    color: colors.white,
-    marginTop: 8,
-    marginBottom: 20,
-  },
+  statusText: { fontFamily: fonts.bodyBold, fontSize: 20, color: colors.white },
   meterBox: {
     backgroundColor: colors.surface,
     borderRadius: 6,
     paddingHorizontal: 12,
     paddingVertical: 16,
+    marginTop: 16,
   },
   buttonsContainer: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 20 },
   stopButton: {
@@ -125,8 +117,10 @@ const styles = StyleSheet.create({
   },
   stopLabel: { fontFamily: fonts.bodyBold, fontSize: 18, color: colors.white },
   speakerButton: {
-    width: 56,
-    height: 56,
+    minHeight: 56,
+    paddingHorizontal: 14,
+    flexDirection: "row",
+    gap: 8,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 6,
@@ -134,8 +128,9 @@ const styles = StyleSheet.create({
     borderColor: colors.mutedOnDark,
   },
   speakerButtonOn: { backgroundColor: colors.surface, borderColor: colors.white },
+  speakerLabel: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.white },
   pressed: { transform: [{ scale: 0.98 }] },
-  // Acción de rescate: discreta pero alcanzable (hilo discontinuo).
+  // Acción de rescate: discreta pero alcanzable.
   resetButton: {
     alignSelf: "center",
     marginTop: 20,
@@ -144,8 +139,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: 6,
-    borderWidth: 2,
-    borderStyle: "dashed",
+    borderWidth: 1,
     borderColor: colors.surfaceLine,
   },
   resetLabel: { fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.mutedOnDark },

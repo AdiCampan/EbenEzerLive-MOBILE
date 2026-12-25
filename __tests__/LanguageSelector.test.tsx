@@ -71,4 +71,17 @@ describe("LanguageSelector", () => {
     expect(getByLabelText("Inglés, no disponible")).toBeTruthy();
     expect(getByLabelText("Rumano, no disponible")).toBeTruthy();
   });
+
+  it("shows one action button per language in its own language", () => {
+    const { getByText } = renderWithI18n(
+      <LanguageSelector
+        activeLangs={{ es: true, en: true, ro: true }}
+        onSelectLanguage={mockOnSelectLanguage}
+      />
+    );
+    fireEvent.press(getByText("Ascultă în română"));
+    expect(mockOnSelectLanguage).toHaveBeenCalledWith("ro");
+    expect(getByText("Escuchar en español")).toBeTruthy();
+    expect(getByText("Listen in English")).toBeTruthy();
+  });
 });

@@ -378,3 +378,21 @@ describe("listenerRecovery", () => {
     });
   });
 });
+
+describe("shouldRenewSocket", () => {
+  const { shouldRenewSocket } = require("../src/streaming/listenerRecovery");
+
+  it("renews a closed socket", () => {
+    expect(shouldRenewSocket(false, "connected")).toBe(true);
+  });
+
+  it("renews an open socket when ICE dropped (network change)", () => {
+    expect(shouldRenewSocket(true, "disconnected")).toBe(true);
+    expect(shouldRenewSocket(true, "failed")).toBe(true);
+  });
+
+  it("keeps an open socket otherwise", () => {
+    expect(shouldRenewSocket(true, "connected")).toBe(false);
+    expect(shouldRenewSocket(true, undefined)).toBe(false);
+  });
+});

@@ -56,6 +56,7 @@ import {
   shouldReconnectWebRtc,
   shouldRecoverOnForeground,
   shouldReconnectAfterIceGrace,
+  shouldRenewSocket,
   shouldRequestOfferOnBroadcastActive,
   resolveAndroidAudioServiceAction,
   resolveWsReconnectRecoveryAction,
@@ -75,8 +76,8 @@ import {
 } from "./src/streaming/persistentClientId";
 import { errorContext, logStreamEvent } from "./src/streaming/streamLogger";
 import {
-  getBatteryPromptDismissedAt,
-  setBatteryPromptDismissedAt,
+  getBatteryPromptShownAt,
+  setBatteryPromptShownAt,
   shouldPromptBatteryOptimization,
 } from "./src/streaming/batteryOptimization";
 
@@ -922,7 +923,8 @@ function AppScreen() {
       );
 
       allowWSReconnect.current = true;
-      if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) {
+      const socketOpen = wsRef.current?.readyState === WebSocket.OPEN;
+      if (shouldRenewSocket(socketOpen, iceState)) {
         createSocket();
         const connected = await waitForSocketConnection();
         if (!connected) {
@@ -974,24 +976,23 @@ function AppScreen() {
   }, [requestOffer]);
 
   const promptBatteryOptimizationIfNeeded = useCallback(async () => {
-    const [isIgnoring, lastDismissedAt] = await Promise.all([
+    const [isIgnoring, shownAt] = await Promise.all([
       isIgnoringBatteryOptimizations(),
-      getBatteryPromptDismissedAt(),
+      getBatteryPromptShownAt(),
     ]);
     const shouldPrompt = shouldPromptBatteryOptimization({
       platformOs: Platform.OS,
       isIgnoringOptimizations: isIgnoring,
-      lastDismissedAt,
-      now: Date.now(),
+      shownAt,
     });
     if (!shouldPrompt) return;
     logStreamEvent("info", "battery.optimization_prompt_shown");
     setBatterySheetVisible(true);
+    await setBatteryPromptShownAt(Date.now());
   }, []);
 
   const handleBatteryLater = useCallback(() => {
     setBatterySheetVisible(false);
-    setBatteryPromptDismissedAt(Date.now()).catch(console.warn);
   }, []);
 
   const handleBatteryAdjust = useCallback(() => {

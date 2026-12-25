@@ -52,7 +52,7 @@
     "speakerA11y": "Toggle speaker",
     "emergencyReset": "Reset audio",
     "reconnecting": "Reconnecting…",
-    "listenWord": "Listen"
+    "speaker": "Speaker"
   },
   "churchInfo": {
     "back": "Back",

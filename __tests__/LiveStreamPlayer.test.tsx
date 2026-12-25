@@ -29,7 +29,7 @@ describe("LiveStreamPlayer", () => {
   it("shows the live status with the language when listening", () => {
     const { getByText } = renderWithI18n(<LiveStreamPlayer {...defaultProps} language="es" />);
     expect(getByText("Español · En directo")).toBeTruthy();
-    expect(getByText("Escucha")).toBeTruthy();
+    expect(getByText("Altavoz")).toBeTruthy();
   });
 
   it("calls stopListening when pressing stop", () => {

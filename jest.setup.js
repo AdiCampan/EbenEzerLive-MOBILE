@@ -82,6 +82,7 @@ jest.mock('lucide-react-native', () => ({
   VolumeX: 'VolumeX',
   Radio: 'Radio',
   Info: 'Info',
+  Play: 'Play',
 }));
 
 // Mock SVG

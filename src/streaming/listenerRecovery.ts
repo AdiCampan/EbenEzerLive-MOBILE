@@ -46,6 +46,18 @@ export function shouldReconnectAfterIceGrace(currentState: string): boolean {
   return currentState === "disconnected" || currentState === "failed";
 }
 
+// Al pasar de wifi a datos el WebSocket puede seguir marcado como abierto pero ya no
+// entrega nada: si ademas ICE ha caido, hay que abrir uno nuevo antes de pedir la oferta.
+export function shouldRenewSocket(
+  socketOpen: boolean,
+  iceState: string | undefined
+): boolean {
+  if (!socketOpen) {
+    return true;
+  }
+  return iceState !== undefined && shouldTriggerIceReconnect(iceState);
+}
+
 export function shouldSendForegroundRecoveryPing(
   prevState: AppStateName,
   nextState: AppStateName
